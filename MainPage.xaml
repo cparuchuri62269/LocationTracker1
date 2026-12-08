@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:maps="clr-namespace:Microsoft.Maui.Controls.Maps;assembly=Microsoft.Maui.Controls.Maps"
+             x:Class="LocationTracker.MainPage"
+             Title="Location Tracker"
+             Background="#F3F6FA">
+    <Grid Padding="18,12"
+          RowDefinitions="Auto,Auto,*,Auto"
+          RowSpacing="12">
+        <VerticalStackLayout Grid.Row="0" Spacing="2">
+            <Label Text="LOCATION TRACKER"
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   TextColor="#536273"
+                   CharacterSpacing="1.4" />
+            <Label Text="Your movement"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="#142336" />
+            <Label Text="Recorded visits appear as a heat map."
+                   FontSize="14"
+                   TextColor="#536273" />
+        </VerticalStackLayout>
+
+        <Border Grid.Row="1"
+                Padding="14,10"
+                Stroke="#DCE4EC"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 14"
+                Background="White">
+            <Grid ColumnDefinitions="12,*" ColumnSpacing="10">
+                <Ellipse x:Name="TrackingIndicator"
+                         WidthRequest="10"
+                         HeightRequest="10"
+                         Fill="#718096"
+                         VerticalOptions="Center" />
+                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                    <Label x:Name="StatusLabel"
+                           Text="Not tracking"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#142336"
+                           AutomationId="TrackingStatus" />
+                    <Label Text="Tracking runs only while this screen is open."
+                           FontSize="12"
+                           TextColor="#536273" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2"
+                Stroke="#DCE4EC"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 16"
+                Background="White"
+                Padding="0">
+            <maps:Map x:Name="LocationMap"
+                      IsShowingUser="True"
+                      MapType="Street"
+                      AutomationId="LocationHeatMap" />
+        </Border>
+
+        <Grid Grid.Row="3" RowDefinitions="Auto,Auto" RowSpacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Spacing="0">
+                    <Label Text="SAVED LOCATIONS"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           CharacterSpacing="1"
+                           TextColor="#536273" />
+                    <Label x:Name="LocationCountLabel"
+                           Text="0 locations"
+                           FontSize="19"
+                           FontAttributes="Bold"
+                           TextColor="#142336"
+                           AutomationId="LocationCount" />
+                </VerticalStackLayout>
+                <Label x:Name="LastLocationLabel"
+                       Grid.Column="1"
+                       Text="No locations yet"
+                       FontSize="12"
+                       TextColor="#536273"
+                       VerticalOptions="Center"
+                       HorizontalTextAlignment="End"
+                       AutomationId="LastLocation" />
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button x:Name="StartTrackingButton"
+                        Text="Start tracking"
+                        Background="#176B55"
+                        TextColor="White"
+                        CornerRadius="12"
+                        HeightRequest="50"
+                        FontAttributes="Bold"
+                        Clicked="OnStartTrackingClicked"
+                        AutomationId="StartTracking" />
+                <Button x:Name="StopTrackingButton"
+                        Grid.Column="1"
+                        Text="Stop tracking"
+                        Background="#E7EDF2"
+                        TextColor="#243447"
+                        CornerRadius="12"
+                        HeightRequest="50"
+                        FontAttributes="Bold"
+                        IsEnabled="False"
+                        Clicked="OnStopTrackingClicked"
+                        AutomationId="StopTracking" />
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>
