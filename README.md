@@ -22,6 +22,6 @@ Tracking deliberately stops when the page is left or the app is closed; backgrou
 
 - Submit the C# source and MAUI UI files, including `MainPage.xaml`, `MainPage.xaml.cs`, `LocationRecord.cs`, `LocationDatabaseService.cs`, and `MauiProgram.cs`.
 - Include the platform manifest/configuration files, particularly `Platforms/Android/AndroidManifest.xml` and the platform privacy descriptions. The Android Maps API key is injected from a local environment variable and must not be committed.
-- Run the app on a device or simulator, create location samples, and capture a screenshot showing the map, saved-location count, and tracking controls. Insert the actual screenshot into the requested Word document; do not use a mockup.
+- Run the app on a device or simulator, create location samples, and capture a real screenshot showing the map, saved-location count, and tracking controls. The Word document includes a clearly labeled expected-screen illustration for layout reference only; it is not runtime evidence and must be replaced with a real capture before final submission.
 - In the Word document, include the project title, a short description of the SQLite-backed location tracking and heat-map overlay, platform/test details, the screenshot, and the URL to the published GitHub repository.
 - Publish the source to a GitHub repository and paste its URL into the document. Check that the repository contains no API keys or other secrets before publishing.
