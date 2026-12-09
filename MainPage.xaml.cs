@@ -1,7 +1,6 @@
 using System.Globalization;
-using Microsoft.Maui.Controls.Maps;
+using System.Text.Json;
 using Microsoft.Maui.Devices.Sensors;
-using Microsoft.Maui.Maps;
 
 namespace LocationTracker;
 
@@ -14,13 +13,12 @@ public partial class MainPage : ContentPage
     private readonly LocationDatabaseService _database = new();
     private CancellationTokenSource? _trackingCancellation;
     private IReadOnlyList<LocationRecord> _savedLocations = Array.Empty<LocationRecord>();
+    private bool _mapSourceInitialized;
+    private bool _isMapReady;
 
     public MainPage()
     {
         InitializeComponent();
-        LocationMap.MoveToRegion(MapSpan.FromCenterAndRadius(
-            new Location(39.5, -98.35),
-            Distance.FromKilometers(1400)));
     }
 
     protected override async void OnAppearing()
@@ -29,6 +27,7 @@ public partial class MainPage : ContentPage
 
         try
         {
+            await LoadMapAsync();
             await RefreshLocationsAsync();
         }
         catch (Exception exception)
@@ -128,42 +127,62 @@ public partial class MainPage : ContentPage
         if (_savedLocations.Count == 0)
         {
             LastLocationLabel.Text = "No locations yet";
-            LocationMap.MapElements.Clear();
+            await RenderHeatMapAsync();
             return;
         }
 
         var latest = _savedLocations[0];
         LastLocationLabel.Text = latest.CapturedAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
-        RenderHeatMap();
+        await RenderHeatMapAsync();
     }
 
-    private void RenderHeatMap()
+    private async Task LoadMapAsync()
     {
-        // The Maps control has no native heat layer, so density is shown with overlapping translucent circles.
-        var displayedLocations = _savedLocations.Take(MaximumDisplayedLocations).ToArray();
-        LocationMap.MapElements.Clear();
-
-        foreach (var location in displayedLocations)
+        if (_mapSourceInitialized)
         {
-            var nearbyCount = displayedLocations.Count(other =>
-                DistanceInMeters(location.Latitude, location.Longitude, other.Latitude, other.Longitude)
-                <= HeatRadiusMeters);
-            var opacity = Math.Clamp(35 + nearbyCount * 18, 35, 145);
-
-            LocationMap.MapElements.Add(new Circle
-            {
-                Center = new Location(location.Latitude, location.Longitude),
-                Radius = Distance.FromMeters(HeatRadiusMeters),
-                StrokeColor = Color.FromArgb("#70E65100"),
-                StrokeWidth = 1,
-                FillColor = Color.FromArgb($"#{opacity:X2}FF5722")
-            });
+            return;
         }
 
-        var mostRecent = displayedLocations[0];
-        LocationMap.MoveToRegion(MapSpan.FromCenterAndRadius(
-            new Location(mostRecent.Latitude, mostRecent.Longitude),
-            Distance.FromKilometers(1)));
+        await using var stream = await FileSystem.OpenAppPackageFileAsync("map.html");
+        using var reader = new StreamReader(stream);
+        LocationMap.Source = new HtmlWebViewSource
+        {
+            Html = await reader.ReadToEndAsync()
+        };
+        _mapSourceInitialized = true;
+    }
+
+    private async void OnLocationMapNavigated(object? sender, WebNavigatedEventArgs e)
+    {
+        _isMapReady = e.Result == WebNavigationResult.Success;
+        if (!_isMapReady)
+        {
+            StatusLabel.Text = "Map could not load. Check your internet connection.";
+            return;
+        }
+
+        try
+        {
+            await RenderHeatMapAsync();
+        }
+        catch (Exception exception)
+        {
+            StatusLabel.Text = $"Could not display saved locations: {exception.Message}";
+        }
+    }
+
+    private async Task RenderHeatMapAsync()
+    {
+        if (!_isMapReady)
+        {
+            return;
+        }
+
+        var points = _savedLocations
+            .Take(MaximumDisplayedLocations)
+            .Select(location => new { latitude = location.Latitude, longitude = location.Longitude });
+        var pointsJson = JsonSerializer.Serialize(points);
+        await LocationMap.EvaluateJavaScriptAsync($"window.showLocations({pointsJson});");
     }
 
     private void StopTracking(string? statusMessage = null)
@@ -188,22 +207,4 @@ public partial class MainPage : ContentPage
         StopTrackingButton.IsEnabled = isTracking;
     }
 
-    private static double DistanceInMeters(
-        double latitude1,
-        double longitude1,
-        double latitude2,
-        double longitude2)
-    {
-        const double earthRadiusMeters = 6_371_000;
-        var latitudeDelta = DegreesToRadians(latitude2 - latitude1);
-        var longitudeDelta = DegreesToRadians(longitude2 - longitude1);
-        var a = Math.Pow(Math.Sin(latitudeDelta / 2), 2)
-                + Math.Cos(DegreesToRadians(latitude1))
-                * Math.Cos(DegreesToRadians(latitude2))
-                * Math.Pow(Math.Sin(longitudeDelta / 2), 2);
-
-        return earthRadiusMeters * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-    }
-
-    private static double DegreesToRadians(double degrees) => degrees * Math.PI / 180;
 }

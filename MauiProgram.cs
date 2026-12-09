@@ -1,4 +1,7 @@
 using Microsoft.Extensions.Logging;
+#if DEBUG
+using Microsoft.Maui.DevFlow.Agent;
+#endif
 
 namespace LocationTracker;
 
@@ -9,7 +12,6 @@ public static class MauiProgram
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
-			.UseMauiMaps()
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -17,6 +19,7 @@ public static class MauiProgram
 			});
 
 #if DEBUG
+		builder.AddMauiDevFlowAgent();
 		builder.Logging.AddDebug();
 #endif
 
