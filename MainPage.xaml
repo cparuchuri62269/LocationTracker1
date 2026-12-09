@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:maps="clr-namespace:Microsoft.Maui.Controls.Maps;assembly=Microsoft.Maui.Controls.Maps"
              x:Class="LocationTracker.MainPage"
              Title="Location Tracker"
              Background="#F3F6FA">
@@ -54,9 +55,10 @@
                 StrokeShape="RoundRectangle 16"
                 Background="White"
                 Padding="0">
-            <WebView x:Name="LocationMap"
-                     Navigated="OnLocationMapNavigated"
-                     AutomationId="LocationHeatMap" />
+            <maps:Map x:Name="LocationMap"
+                      IsShowingUser="True"
+                      MapType="Street"
+                      AutomationId="LocationHeatMap" />
         </Border>
 
         <Grid Grid.Row="3" RowDefinitions="Auto,Auto" RowSpacing="10">
